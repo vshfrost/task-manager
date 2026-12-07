@@ -1,6 +1,6 @@
 # MCP-тули
 
-Усі тули оголошені в `task_manager.py` (`@mcp.tool`), разом **23**. Помилки бізнес-правил повертаються
+Усі тули оголошені в `task_manager.py` (`@mcp.tool`), разом **24**. Помилки бізнес-правил повертаються
 текстом із префіксом `⚠️` (для `format="json"` — `{"error": "..."}`), а не винятком. Формат задачі й
 правила переходів — [format.md](format.md).
 
@@ -44,6 +44,12 @@
 | `create_project` | `slug`, `name`, `repo=""` | Додає проєкт у реєстр `projects.json` (правила слага й `repo` — у [format.md](format.md)). |
 | `list_projects` | — | Слаг, назва, репозиторій; проєкти лише з файлом задач — без назви й репозиторію. |
 
+## Версія
+
+| Тул | Параметри | Що робить |
+|---|---|---|
+| `version` | — | Читає: `{"name": "task-manager", "version": "<версія>"}`. Джерела версії — [versioning.md](versioning.md). Токен `elf` його не бачить. |
+
 ## Журнал
 
 | Тул | Параметри | Що робить |
@@ -83,7 +89,7 @@
 
 | Група | Тули |
 |---|---|
-| read-only | `board`, `list_tasks`, `get_task`, `history`, `list_projects`, `elf_review_next` |
+| read-only | `board`, `list_tasks`, `get_task`, `history`, `list_projects`, `elf_review_next`, `version` |
 | запис, не ідемпотентний | `add_task`, `comment_task`, `create_project`, `elf_claim`, `elf_release`, `elf_block`, `elf_submit`, `elf_ci`, `elf_merged`, `elf_return`, `elf_escalate`, `elf_audit` |
 | запис, ідемпотентний (повтор із тим самим значенням нічого не змінює) | `move_task`, `set_priority`, `set_deadline` |
 | деструктивні | `edit_task` (очищення полів, перенос між файлами), `delete_task` |

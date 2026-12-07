@@ -1,0 +1,35 @@
+# Після кожного мержу в main ставить тег vX.Y.(Z+1) від найбільшого vX.Y.Z (див. docs/versioning.md).
+# Стартовий тег (v2.0.0) ставить Влад вручну: поки тегів vX.Y.Z нема, нічого не відбувається.
+name: Release tag
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Один запуск за раз і без скасування: два мержі підряд не мають розійтися на однаковий тег.
+concurrency:
+  group: release-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Actions закріплені за SHA (як у ci.yml).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # усі теги й історія: без них найбільший тег не знайти
+      - name: Tag
+        run: |
+          next=$(python3 scripts/next_tag.py)
+          if [ -z "$next" ]; then
+            echo "Нового тегу нема (немає тегів vX.Y.Z або HEAD уже позначений)."
+            exit 0
+          fi
+          git tag "$next" "$GITHUB_SHA"
+          git push origin "refs/tags/$next" # GITHUB_TOKEN із кроку checkout
+          echo "Поставлено тег $next"
