@@ -32,8 +32,12 @@ except ImportError:
 from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 
+from app_version import get_version
 from planner_history import as_client
 from planner_store import ELF_MAX_FAILURES, MAX_IN_PROGRESS, UNSET, PlannerError, PlannerStore
+
+# Версія рахується один раз при старті: її віддають `serverInfo.version` і тул `version`.
+VERSION = get_version()
 
 # Людяний шлях MCP-ендпоінта (Caddy роутить сюди).
 TASKS_HTTP_PATH = os.environ.get("TASKS_HTTP_PATH", "/tasks")
@@ -80,6 +84,7 @@ if _OAUTH:
     set_token_client_resolver(OAUTH_PROVIDER.client_label)
     mcp = MCPServer(
         "task-manager",
+        version=VERSION,
         instructions=INSTRUCTIONS,
         auth_server_provider=OAUTH_PROVIDER,
         auth=AuthSettings(
@@ -206,7 +211,7 @@ if _OAUTH:
             )
         return RedirectResponse(target, status_code=302)
 else:
-    mcp = MCPServer("task-manager", instructions=INSTRUCTIONS)
+    mcp = MCPServer("task-manager", version=VERSION, instructions=INSTRUCTIONS)
 
 store = PlannerStore()
 
@@ -765,6 +770,12 @@ def create_project(slug: str, name: str, repo: str = "") -> str:
     except PlannerError as e:
         return f"⚠️ {e}"
     return "✅ Проєкт створено: " + _fmt_project(p)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=False)
+def version() -> str:
+    """Версія цього сервера (тег релізу або `git describe`; `unknown`, якщо не визначити)."""
+    return json.dumps({"name": "task-manager", "version": VERSION}, ensure_ascii=False)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=False)
