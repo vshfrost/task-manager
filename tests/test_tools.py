@@ -222,7 +222,7 @@ class InterfaceTests(ServerCase):
             "elf_return": {"id", "comment", "agent"},
             "elf_escalate": {"id", "reason", "agent"},
             "elf_audit": {"week", "prs"}, "comment_task": {"id", "text"},
-            "create_project": {"slug", "name"}, "list_projects": set(),
+            "create_project": {"slug", "name"}, "list_projects": set(), "version": set(),
         }
         self.assertEqual(set(tools), set(required))
         for name, req in required.items():
