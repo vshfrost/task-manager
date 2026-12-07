@@ -768,6 +768,11 @@ def create_project(slug: str, name: str, repo: str = "") -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=False)
+def version() -> str:
+    return "{}"
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=False)
 def list_projects() -> str:
     """Список проєктів: слаг, назва, репозиторій. Проєкти, що є лише файлом задач
     (без create_project), показані без назви й репозиторію."""
